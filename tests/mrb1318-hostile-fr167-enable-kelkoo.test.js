@@ -69,6 +69,14 @@ describe('MRB #1318 hostile FR-167 enable kelkoo', () => {
     assert.match(fr, /kelkoo/i);
     const matrix = utf8NoBom(path.join('docs', 'secrets-matrix.md'));
     assert.match(matrix, /KELKOO_API_KEY/);
-    assert.doesNotMatch(matrix, /Stay-dark omitted[\s\S]*\bkelkoo\b/i);
+    const stayDarkList = matrix.match(
+      /\*\*Stay-dark omitted\*\*[^\n]*\n([^\n]+)/,
+    );
+    assert.ok(stayDarkList, 'Stay-dark omitted provider list line');
+    assert.doesNotMatch(
+      stayDarkList[1],
+      /\bkelkoo\b/i,
+      'kelkoo must not be listed as stay-dark',
+    );
   });
 });

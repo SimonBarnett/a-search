@@ -159,7 +159,8 @@ describe('FR-167 enable provider kijiji', () => {
     assert.match(matrix, /a-search-kelkoo-worker/);
 
     const cdkReadme = utf8NoBom('cdk/README.md');
-    assert.match(cdkReadme, /kelkooProviderSecretArn/);
+    assert.match(cdkReadme, /providers\/live\/kelkoo\/\.env/);
+    assert.doesNotMatch(cdkReadme, /-c kelkooProviderSecretArn/);
   });
 
   it('fixture selftestProbe still green without live network', async () => {

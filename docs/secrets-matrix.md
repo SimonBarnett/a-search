@@ -128,6 +128,7 @@ and ebay env files. Other public defaults (endpoints) stay plain CDK env.
 ## Pins
 
 - `tests/fr150-secrets-matrix.test.js` - this doc + README pointer (FR-150)
+- `tests/fr5369-cdk-readme-kelkoo-bundled-env.test.js` - cdk/README Kelkoo bundled `.env` (FR #5369)
 - `tests/fr136-jwt-secrets-cdk.test.js` - entry JWT wiring
 - `tests/fr137-mssql-secrets-cdk.test.js` - MSSQL local-only
 - `tests/fr138-provider-secrets-cdk.test.js` - enabled sources only
