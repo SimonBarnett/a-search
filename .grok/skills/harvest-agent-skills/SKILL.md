@@ -740,3 +740,6 @@ MRB: keep, reword or trim; twins are listed once with every source.
 - When adding a field-present invariant, update older mocks that send empty enqueued so they still reach the later assert they were written for.
 - Provider-shortlist example JSON must match registry.json for wix.enabled and skimlinks kind/folder; pin docs, do not edit the registry.
 - v0.1 DoD D7 fail-when is accidental enable of bol/aliexpress/avantlink/flexoffers/admitad; kijiji-class enables stay in fan-out scope (FR #5324)
+<!-- harvest-tip:intake-in_f846b40793b24da4 -->
+- a-search#5139 living parent: close when live IN amazon.json products>0 is on the issue (redqueen invoke); #5317 fixture does not closing-keyword #5139
+<!-- harvest-lessons-eof -->
