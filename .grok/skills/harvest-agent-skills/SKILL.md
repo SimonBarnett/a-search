@@ -741,3 +741,6 @@ MRB: keep, reword or trim; twins are listed once with every source.
 - When adding a field-present invariant, update older mocks that send empty enqueued so they still reach the later assert they were written for.
 - Provider-shortlist example JSON must match registry.json for wix.enabled and skimlinks kind/folder; pin docs, do not edit the registry.
 - v0.1 DoD D7 fail-when is accidental enable of bol/aliexpress/avantlink/flexoffers/admitad; kijiji-class enables stay in fan-out scope (FR #5324)
+<!-- harvest-tip:intake-in_ens_fb97182bee1c -->
+- a-search notify mailSender: strip UTF-8 BOM from outbound HTML before signing session JWT.
+<!-- harvest-lessons-eof -->
