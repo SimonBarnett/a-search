@@ -745,4 +745,6 @@ MRB: keep, reword or trim; twins are listed once with every source.
 - a-search notify mailSender: strip UTF-8 BOM from outbound HTML before signing session JWT.
 <!-- harvest-tip:intake-in_ens_e5e570faffb4 -->
 - Kelkoo FR closes only after gitignored .env + Simon-authorized deploy; worktree synth pin needs npm ci locally
+<!-- harvest-tip:intake-in_ens_e3751a6c4815 -->
+- When another seat already opened fr-N, reset worktree to origin/fr-N, run scoped test, DONE reuse URL --- do not second PR
 <!-- harvest-lessons-eof -->
