@@ -732,6 +732,7 @@ MRB: keep, reword or trim; twins are listed once with every source.
 - Amazon Creators AssociateNotEligible: handleSqsWith429 acks as provider_unavailable (WARN), writes _search-done serviced products=0, never amazon-live DLQ; exclude creators_not_eligible from isProviderFaultForDlq even when nonRetryable
 - GitGuardian scans full PR commit history: fixing tip tree is not enough when an ancestor commit still has contiguous Bearer/FAKESECRET; soft-reset onto main and recommit clean tree, then force-push.
 - Amazon AssociateNotEligible IN products>0 is needs_human (Associates 10-order gate). Implementable ack/no-DLQ work is a child FR; do not close the living parent or invent a live IN rerun.
+- a-search#5139 living parent: close when live IN amazon.json products>0 is evidenced on the issue (require_machine=redqueen live worker invoke; cite S3 key path only). Fixture #5317 does not Closes #5139; AssociateNotEligible ack/no-DLQ is merged #5246.
 - After a handler FR lands, root VISION.md DLQ parentheticals stay stale until a follow-up pin forbids the old code list
 - FR 5265: stamp promotedsearchid on flip so FR 5142 recheck does not fight FR 4918 clear on the same searchid.
 - Register-HasresultsMonitorService on LocalSystem needs AWS_SHARED_CREDENTIALS_FILE/CONFIG like a-search-aclubs-queue or every pass fails credentials; bare register without those params is not enough
