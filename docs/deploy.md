@@ -294,10 +294,12 @@ path - see [intake-on-exception.md](intake-on-exception.md) and section FR-158 b
 **Caller impact (FR #4888 / #5086):** API Gateway requires SigV4 on `/search` and
 `/selftest`. Unsigned requests stop at the gateway (403). Entry `/search` agent
 fan-out does **not** require `x-agent-api-key` (IAM only). Legacy JWT body shape
-on `/search` still accepts IAM identity first, then JWT. The annotator identity
-`a-search-redqueen-annotator` is granted `execute-api:Invoke` in CDK.
+on `/search` still accepts IAM identity first, then JWT. Cloud shop IAM users
+`a-search-redqueen-annotator` and `a-search-redqueen-agents` are granted
+`execute-api:Invoke` on `/search` and `/selftest` in CDK (FR #5358).
 `redqueen/src/guidSearch.js` and club-cwd `tools/search.ps1` /
-`Invoke-FolderSearch.ps1` sign with that profile and need no agent key file.
+`Invoke-FolderSearch.ps1` SigV4 with an allowed profile and need no agent key
+file (`x-agent-api-key` is ignored at the gateway after FR #5086).
 
 Do **not** wire this against production from CI without an explicit approval gate.
 

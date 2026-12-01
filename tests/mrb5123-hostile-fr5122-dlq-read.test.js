@@ -17,17 +17,17 @@ describe('MRB #5123 hostile FR #5122 DLQ read IAM', () => {
       path.join(ROOT, 'cdk', 'lib', 'a-search-stack.js'),
       'utf8',
     );
-    const i = src.indexOf('overnight verification needs DLQ depth');
-    assert.ok(i >= 0, 'FR #5122/#5131 DLQ depth comment missing');
-    const window = src.slice(Math.max(0, i - 80), i + 1400);
+    const anchor = src.indexOf('const grantOpsSqsRead');
+    assert.ok(anchor >= 0, 'grantOpsSqsRead helper missing');
+    const window = src.slice(Math.max(0, anchor - 120), anchor + 720);
     assert.match(window, /sid: 'OpsReadProviderDlq'/);
     assert.match(window, /sqs:GetQueueAttributes/);
     assert.match(window, /opsReadSqsWildcard/);
     assert.match(window, /a-search-\*/);
-    assert.match(window, /#5131/);
+    assert.match(src, /#5131/);
     assert.match(window, /grantOpsSqsRead\(redqueenAnnotator\)/);
     assert.match(window, /grantOpsSqsRead\(redqueenAgents\)/);
-    assert.match(window, /a-search-redqueen-agents/);
+    assert.match(src, /a-search-redqueen-agents/);
     assert.doesNotMatch(window, /sqs:SendMessage/);
     assert.doesNotMatch(window, /sqs:ReceiveMessage/);
     assert.doesNotMatch(window, /sqs:DeleteMessage/);

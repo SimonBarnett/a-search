@@ -1139,26 +1139,6 @@ class ASearchStack extends cdk.Stack {
       'ImportedRedqueenAnnotator',
       'a-search-redqueen-annotator',
     );
-    redqueenAnnotator.addToPrincipalPolicy(
-      new iam.PolicyStatement({
-        actions: ['execute-api:Invoke'],
-        resources: [
-          httpApi.arnForExecuteApi('POST', '/search'),
-          httpApi.arnForExecuteApi('GET', '/selftest'),
-          httpApi.arnForExecuteApi('POST', '/selftest'),
-        ],
-      }),
-    );
-    // FR #5096: annotator must resolve SearchApiUrl via describe-stacks when
-    // folder-tools.config.json is absent (no extra shared secret / URL env).
-    redqueenAnnotator.addToPrincipalPolicy(
-      new iam.PolicyStatement({
-        actions: ['cloudformation:DescribeStacks'],
-        resources: [
-          `arn:aws:cloudformation:${this.region}:${this.account}:stack/${this.stackName}/*`,
-        ],
-      }),
-    );
     // FR #5122 / #5131: overnight verification needs DLQ depth without redrive/purge.
     // IAM user inline policies are capped at 2048 bytes --- use one queue-name
     // prefix wildcard instead of listing every queue/DLQ ARN (deploy failed at #5122).
@@ -1167,6 +1147,32 @@ class ASearchStack extends cdk.Stack {
       'ImportedRedqueenAgents',
       'a-search-redqueen-agents',
     );
+    /** FR #5358: cloud shop seats (annotator + agents profiles) need SigV4 /search + /selftest. */
+    const grantSearchHttpApiInvoke = (principal) => {
+      principal.addToPrincipalPolicy(
+        new iam.PolicyStatement({
+          sid: 'SearchHttpApiInvoke',
+          actions: ['execute-api:Invoke'],
+          resources: [
+            httpApi.arnForExecuteApi('POST', '/search'),
+            httpApi.arnForExecuteApi('GET', '/selftest'),
+            httpApi.arnForExecuteApi('POST', '/selftest'),
+          ],
+        }),
+      );
+      // FR #5096: resolve SearchApiUrl via DescribeStacks when config is absent.
+      principal.addToPrincipalPolicy(
+        new iam.PolicyStatement({
+          sid: 'SearchApiUrlDescribeStacks',
+          actions: ['cloudformation:DescribeStacks'],
+          resources: [
+            `arn:aws:cloudformation:${this.region}:${this.account}:stack/${this.stackName}/*`,
+          ],
+        }),
+      );
+    };
+    grantSearchHttpApiInvoke(redqueenAnnotator);
+    grantSearchHttpApiInvoke(redqueenAgents);
     const opsReadSqsWildcard = `arn:aws:sqs:${this.region}:${this.account}:a-search-*`;
     const grantOpsSqsRead = (principal) => {
       principal.addToPrincipalPolicy(
