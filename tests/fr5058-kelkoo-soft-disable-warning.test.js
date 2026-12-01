@@ -17,6 +17,15 @@ const {
   formatDisabledProvidersWarning,
 } = require('../cdk/lib/fill-madeira-ssm-env');
 
+/** CDK synth wires queue URLs as Ref/Fn::GetAtt, not literal https strings. */
+function entryQueueEnvWired(val) {
+  if (val == null || val === '') return false;
+  if (typeof val === 'string') return /^https:\/\/sqs\./.test(val);
+  if (typeof val === 'object' && typeof val.Ref === 'string') return true;
+  const att = val && val['Fn::GetAtt'];
+  return Array.isArray(att) && att.length >= 2;
+}
+
 describe('FR #5058 kelkoo soft-disable warning clarity', () => {
   it('softCheck missing file message names path, Fill hint, and keys', () => {
     const missing = path.join(
@@ -107,6 +116,17 @@ describe('FR #5058 kelkoo soft-disable warning clarity', () => {
     );
     assert.ok(entry, 'entry Lambda present');
     const env = (entry.Properties.Environment || {}).Variables || {};
-    assert.match(String(env.SQS_KELKOO_LIVE_URL || ''), /^https:\/\/sqs\./);
+    assert.ok(
+      entryQueueEnvWired(env.SQS_KELKOO_LIVE_URL),
+      'kelkoo live queue URL wired on entry',
+    );
+    const kelkooQueue = Object.values(template.Resources || {}).find(
+      (res) =>
+        res &&
+        res.Type === 'AWS::SQS::Queue' &&
+        res.Properties &&
+        res.Properties.QueueName === 'a-search-provider-kelkoo-live.fifo',
+    );
+    assert.ok(kelkooQueue, 'kelkoo live queue resource present');
   });
 });

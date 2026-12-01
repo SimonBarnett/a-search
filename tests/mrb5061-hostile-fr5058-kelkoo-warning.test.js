@@ -44,6 +44,11 @@ describe('MRB #5061 hostile FR #5058', () => {
     );
     assert.match(text, /runCdkSynth\(ROOT\)/);
     assert.doesNotMatch(text, /new ASearchStack\(app/);
+    assert.match(text, /entryQueueEnvWired/);
+    assert.doesNotMatch(
+      text,
+      /assert\.match\(String\(env\.SQS_KELKOO_LIVE_URL[^)]*\),\s*\^https:\\\/\\\/sqs\\\./,
+    );
   });
 
   it('stack still soft-disables when env missing (no silent fan-out)', () => {
