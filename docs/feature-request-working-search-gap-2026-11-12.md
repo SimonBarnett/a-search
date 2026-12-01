@@ -4,7 +4,7 @@ Gap tree: `origin/main` `3ec6d8f00643c3389bc1f36d9e376a8dcb1de50f`.
 
 Success rows S1-S20 and the shared IN / `_search-done` / hasresults / no-results pins are met. This note parks only the gaps.
 
-Amazon Creators is usable. #5139 stays open until a live IN file with products greater than 0. Kelkoo credentials stay #5058.
+Amazon Creators is usable. #5139 acceptance met 2026-12-01: live IN amazon.json with products greater than 0 on redqueen direct worker invoke (see issue #5139 comment; no DLQ redrive). Kelkoo credentials stay #5058.
 
 Hold ids stay dark: bol, aliexpress, avantlink, flexoffers, admitad.
 
