@@ -747,4 +747,6 @@ MRB: keep, reword or trim; twins are listed once with every source.
 - Kelkoo FR closes only after gitignored .env + Simon-authorized deploy; worktree synth pin needs npm ci locally
 <!-- harvest-tip:intake-in_ens_9e81f4445185 -->
 - Before re-implementing an FR, fetch origin/fr-N and gh pr list --head fr-N --- sibling seat may already have the PR open.
+<!-- harvest-tip:intake-in_ens_e3751a6c4815 -->
+- When another seat already opened fr-N, reset worktree to origin/fr-N, run scoped test, DONE reuse URL --- do not second PR
 <!-- harvest-lessons-eof -->
