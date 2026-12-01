@@ -743,4 +743,6 @@ MRB: keep, reword or trim; twins are listed once with every source.
 - v0.1 DoD D7 fail-when is accidental enable of bol/aliexpress/avantlink/flexoffers/admitad; kijiji-class enables stay in fan-out scope (FR #5324)
 <!-- harvest-tip:intake-in_ens_fb97182bee1c -->
 - a-search notify mailSender: strip UTF-8 BOM from outbound HTML before signing session JWT.
+<!-- harvest-tip:intake-in_ens_e5e570faffb4 -->
+- Kelkoo FR closes only after gitignored .env + Simon-authorized deploy; worktree synth pin needs npm ci locally
 <!-- harvest-lessons-eof -->
