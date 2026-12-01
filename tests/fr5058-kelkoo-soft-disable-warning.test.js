@@ -9,8 +9,6 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const os = require('node:os');
-
 const ROOT = path.join(__dirname, '..');
 const {
   softCheckProviderEnvFileKeys,
@@ -83,54 +81,32 @@ describe('FR #5058 kelkoo soft-disable warning clarity', () => {
   });
 
   it('synth with bundled kelkoo.env sets SQS_KELKOO_LIVE_URL and omits kelkoo from disable warn', () => {
-    let cdk;
-    try {
-      cdk = require('aws-cdk-lib');
-    } catch {
+    const { runCdkSynth } = require('./helpers/runCdkSynth');
+    const r = runCdkSynth(ROOT);
+    if (r.skipped) {
+      assert.match(
+        String((r.error && r.error.message) || r.stderr || ''),
+        /Node >=|Cannot find module|aws-cdk-lib/,
+      );
       return;
     }
-    const { ASearchStack } = require('../cdk/lib/a-search-stack');
-    const envRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'fr5058-env-'));
-    for (const id of ['amazon', 'ebay', 'rakuten', 'cj', 'kelkoo']) {
-      const src = path.join(ROOT, 'tests', 'fixtures', 'provider-env', `${id}.env`);
-      fs.copyFileSync(src, path.join(envRoot, `${id}.env`));
-    }
-    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fr5058-cdk-'));
-    const warns = [];
-    const origWarn = console.warn;
-    console.warn = (...args) => {
-      warns.push(args.map(String).join(' '));
-    };
-    try {
-      const app = new cdk.App({
-        outdir: outDir,
-        context: {
-          account: '123456789012',
-          region: 'eu-west-2',
-          providerEnvRoot: envRoot,
-        },
-      });
-      new ASearchStack(app, 'ASearchStack');
-      app.synth();
-    } finally {
-      console.warn = origWarn;
-    }
-    const templatePath = path.join(outDir, 'ASearchStack.template.json');
+    assert.equal(r.status, 0, r.stderr || r.stdout);
+    const synthLog = `${r.stdout}\n${r.stderr}`;
+    assert.doesNotMatch(synthLog, /kelkoo:.*missing file/);
+    assert.doesNotMatch(synthLog, /kelkoo:.*KELKOO_API_KEY/);
+    assert.equal(synthLog.includes('FAKE_'), false);
+    const templatePath = path.join(r.outDir, 'ASearchStack.template.json');
     assert.ok(fs.existsSync(templatePath), 'synth wrote template');
     const template = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
     const entry = Object.values(template.Resources || {}).find(
-      (r) =>
-        r &&
-        r.Type === 'AWS::Lambda::Function' &&
-        r.Properties &&
-        r.Properties.FunctionName === 'a-search-entry',
+      (res) =>
+        res &&
+        res.Type === 'AWS::Lambda::Function' &&
+        res.Properties &&
+        res.Properties.FunctionName === 'a-search-entry',
     );
     assert.ok(entry, 'entry Lambda present');
     const env = (entry.Properties.Environment || {}).Variables || {};
     assert.match(String(env.SQS_KELKOO_LIVE_URL || ''), /^https:\/\/sqs\./);
-    const joined = warns.join('\n');
-    assert.doesNotMatch(joined, /kelkoo:.*missing file/);
-    assert.doesNotMatch(joined, /kelkoo:.*KELKOO_API_KEY/);
-    assert.equal(joined.includes('FAKE_'), false);
   });
 });
