@@ -37,6 +37,20 @@ describe('MRB #5061 hostile FR #5058', () => {
     assert.doesNotMatch(msg, /password=|Bearer |eyJ[A-Za-z0-9_-]{20,}/);
   });
 
+  it('FR #5058 synth pin uses runCdkSynth (stage-entry + npm synth, not raw App.synth)', () => {
+    const text = fs.readFileSync(
+      path.join(ROOT, 'tests', 'fr5058-kelkoo-soft-disable-warning.test.js'),
+      'utf8',
+    );
+    assert.match(text, /runCdkSynth\(ROOT\)/);
+    assert.doesNotMatch(text, /new ASearchStack\(app/);
+    assert.match(text, /entryQueueEnvWired/);
+    assert.doesNotMatch(
+      text,
+      /assert\.match\(String\(env\.SQS_KELKOO_LIVE_URL[^)]*\),\s*\^https:\\\/\\\/sqs\\\./,
+    );
+  });
+
   it('stack still soft-disables when env missing (no silent fan-out)', () => {
     const stack = fs.readFileSync(
       path.join(ROOT, 'cdk', 'lib', 'a-search-stack.js'),

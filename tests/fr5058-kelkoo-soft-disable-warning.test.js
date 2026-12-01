@@ -9,8 +9,6 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const os = require('node:os');
-
 const ROOT = path.join(__dirname, '..');
 const {
   softCheckProviderEnvFileKeys,
@@ -18,6 +16,15 @@ const {
 const {
   formatDisabledProvidersWarning,
 } = require('../cdk/lib/fill-madeira-ssm-env');
+
+/** CDK synth wires queue URLs as Ref/Fn::GetAtt, not literal https strings. */
+function entryQueueEnvWired(val) {
+  if (val == null || val === '') return false;
+  if (typeof val === 'string') return /^https:\/\/sqs\./.test(val);
+  if (typeof val === 'object' && typeof val.Ref === 'string') return true;
+  const att = val && val['Fn::GetAtt'];
+  return Array.isArray(att) && att.length >= 2;
+}
 
 describe('FR #5058 kelkoo soft-disable warning clarity', () => {
   it('softCheck missing file message names path, Fill hint, and keys', () => {
@@ -80,5 +87,46 @@ describe('FR #5058 kelkoo soft-disable warning clarity', () => {
     assert.match(text, /gitignored|\.env/);
     assert.doesNotMatch(text, /secrets via SM only/i);
     assert.equal(text.charCodeAt(0) === 0xfeff, false);
+  });
+
+  it('synth with bundled kelkoo.env sets SQS_KELKOO_LIVE_URL and omits kelkoo from disable warn', () => {
+    const { runCdkSynth } = require('./helpers/runCdkSynth');
+    const r = runCdkSynth(ROOT);
+    if (r.skipped) {
+      assert.match(
+        String((r.error && r.error.message) || r.stderr || ''),
+        /Node >=|Cannot find module|aws-cdk-lib/,
+      );
+      return;
+    }
+    assert.equal(r.status, 0, r.stderr || r.stdout);
+    const synthLog = `${r.stdout}\n${r.stderr}`;
+    assert.doesNotMatch(synthLog, /kelkoo:.*missing file/);
+    assert.doesNotMatch(synthLog, /kelkoo:.*KELKOO_API_KEY/);
+    assert.equal(synthLog.includes('FAKE_'), false);
+    const templatePath = path.join(r.outDir, 'ASearchStack.template.json');
+    assert.ok(fs.existsSync(templatePath), 'synth wrote template');
+    const template = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
+    const entry = Object.values(template.Resources || {}).find(
+      (res) =>
+        res &&
+        res.Type === 'AWS::Lambda::Function' &&
+        res.Properties &&
+        res.Properties.FunctionName === 'a-search-entry',
+    );
+    assert.ok(entry, 'entry Lambda present');
+    const env = (entry.Properties.Environment || {}).Variables || {};
+    assert.ok(
+      entryQueueEnvWired(env.SQS_KELKOO_LIVE_URL),
+      'kelkoo live queue URL wired on entry',
+    );
+    const kelkooQueue = Object.values(template.Resources || {}).find(
+      (res) =>
+        res &&
+        res.Type === 'AWS::SQS::Queue' &&
+        res.Properties &&
+        res.Properties.QueueName === 'a-search-provider-kelkoo-live.fifo',
+    );
+    assert.ok(kelkooQueue, 'kelkoo live queue resource present');
   });
 });
