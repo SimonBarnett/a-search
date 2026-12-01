@@ -103,10 +103,11 @@ See `docs/environments.md` (FR-137).
 
 Amazon and eBay (FR #4336) read `providers/live/amazon/.env` and
 `providers/live/ebay/.env` at synth. Do not pass `amazonProviderSecretArn` or
-`ebayProviderSecretArn`. Each other **enabled** provider worker (rakuten, cj,
-awin, impact, kelkoo) reads credential keys from a **per-source** Secrets Manager
-JSON secret. Awin/impact onboarding share the same source secret. Stay-dark
-providers get no secret construct and no IAM grant.
+`ebayProviderSecretArn`. Kelkoo (FR #5058) reads `providers/live/kelkoo/.env`
+at synth. Do not pass `kelkooProviderSecretArn`. Each other **enabled** provider
+worker (rakuten, cj, awin, impact) reads credential keys from a **per-source**
+Secrets Manager JSON secret. Awin/impact onboarding share the same source
+secret. Stay-dark providers get no secret construct and no IAM grant.
 
 ```bash
 npx cdk deploy --app "node cdk/bin/a-search.js" ASearchStack \
@@ -114,7 +115,6 @@ npx cdk deploy --app "node cdk/bin/a-search.js" ASearchStack \
   -c cjProviderSecretArn=arn:... \
   -c awinProviderSecretArn=arn:... \
   -c impactProviderSecretArn=arn:...
-  -c kelkooProviderSecretArn=arn:...
 ```
 
 JSON keys match that provider's `.env.example` credential names
