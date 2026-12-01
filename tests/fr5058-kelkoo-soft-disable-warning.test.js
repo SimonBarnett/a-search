@@ -81,4 +81,56 @@ describe('FR #5058 kelkoo soft-disable warning clarity', () => {
     assert.doesNotMatch(text, /secrets via SM only/i);
     assert.equal(text.charCodeAt(0) === 0xfeff, false);
   });
+
+  it('synth with bundled kelkoo.env sets SQS_KELKOO_LIVE_URL and omits kelkoo from disable warn', () => {
+    let cdk;
+    try {
+      cdk = require('aws-cdk-lib');
+    } catch {
+      return;
+    }
+    const { ASearchStack } = require('../cdk/lib/a-search-stack');
+    const envRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'fr5058-env-'));
+    for (const id of ['amazon', 'ebay', 'rakuten', 'cj', 'kelkoo']) {
+      const src = path.join(ROOT, 'tests', 'fixtures', 'provider-env', `${id}.env`);
+      fs.copyFileSync(src, path.join(envRoot, `${id}.env`));
+    }
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fr5058-cdk-'));
+    const warns = [];
+    const origWarn = console.warn;
+    console.warn = (...args) => {
+      warns.push(args.map(String).join(' '));
+    };
+    try {
+      const app = new cdk.App({
+        outdir: outDir,
+        context: {
+          account: '123456789012',
+          region: 'eu-west-2',
+          providerEnvRoot: envRoot,
+        },
+      });
+      new ASearchStack(app, 'ASearchStack');
+      app.synth();
+    } finally {
+      console.warn = origWarn;
+    }
+    const templatePath = path.join(outDir, 'ASearchStack.template.json');
+    assert.ok(fs.existsSync(templatePath), 'synth wrote template');
+    const template = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
+    const entry = Object.values(template.Resources || {}).find(
+      (r) =>
+        r &&
+        r.Type === 'AWS::Lambda::Function' &&
+        r.Properties &&
+        r.Properties.FunctionName === 'a-search-entry',
+    );
+    assert.ok(entry, 'entry Lambda present');
+    const env = (entry.Properties.Environment || {}).Variables || {};
+    assert.match(String(env.SQS_KELKOO_LIVE_URL || ''), /^https:\/\/sqs\./);
+    const joined = warns.join('\n');
+    assert.doesNotMatch(joined, /kelkoo:.*missing file/);
+    assert.doesNotMatch(joined, /kelkoo:.*KELKOO_API_KEY/);
+    assert.equal(joined.includes('FAKE_'), false);
+  });
 });
